@@ -9,13 +9,12 @@ const lastScore = scope => { const t = getState().tests.filter(x => x.scope === 
 
 /* ---------- MENÚ DE TESTS ---------- */
 export function tests(main, params) {
-  const sc = (scope, label, n) => `<button class="card scope" data-a="start" data-scope="${scope}"><b>${esc(label)}</b><span class="muted">${n} preguntas · ${lastScore(scope)}</span></button>`;
+  const n = f => QUESTIONS.filter(f).length;
   main.innerHTML = `
-  <div class="pagehead"><h1>✅ Tests por temas</h1><p class="muted">Corrección inmediata con explicación. Cada apartado tiene 15 preguntas de 5 niveles (básica, intermedia, diferenciar, práctica y trampa).</p></div>
-  <label class="check"><input type="checkbox" id="mix" checked> Mezclar el orden de las preguntas</label>
-  <div class="card scope-all">${sc('all', '🌐 Test completo del temario', QUESTIONS.length)}</div>
-  ${UNITS.map(u => `<section class="unitblock" style="--c:${u.color}"><h2 class="sect">${u.icon} ${esc(u.title)}</h2>
-    <div class="grid scopes">${sc('u:' + u.id, 'Test completo de la unidad', QUESTIONS.filter(q => q.unit === u.id).length)}${u.apartados.map(a => sc('a:' + a.id, a.title, QUESTIONS.filter(q => q.ap === a.id).length)).join('')}</div></section>`).join('')}`;
+  <section class="panel"><h1>Tests por Unidades y Puntos</h1><p class="muted">Practica punto por punto con corrección inmediata y explicación detallada de cada respuesta. Cada punto tiene 15 preguntas de 5 niveles (básica, intermedia, diferenciar, práctica y trampa).</p>
+  <div class="row wrap gap"><label class="check"><input type="checkbox" id="mix" checked> Mezclar el orden de las preguntas</label><button class="btn small" data-a="start" data-scope="all">🌐 Test de todo el temario (${QUESTIONS.length} preg.)</button></div>
+  <div class="grid unitcols">${UNITS.map((u, ui) => `<div class="ucol" style="--c:${u.color}"><div class="uhead"><span class="ulabel">UNIDAD ${ui + 1}</span><button class="ubtn" data-a="start" data-scope="u:${u.id}">Test U${ui + 1} Completa (${n(q => q.unit === u.id)} preg.)</button></div><h3>${esc(u.title)}</h3>
+    ${u.apartados.map((a, ai) => `<button class="pitem" data-a="start" data-scope="a:${a.id}"><span><small>Punto ${ui + 1}.${ai + 1}</small><b>${esc(a.title)}</b><em>${lastScore('a:' + a.id)}</em></span><span class="npreg">${n(q => q.ap === a.id)} preg.</span></button>`).join('')}</div>`).join('')}</div></section>`;
   main.onclick = e => {
     const b = e.target.closest('[data-a="start"]'); if (!b) return;
     const scope = b.dataset.scope; let ids = scopeIds(scope);
@@ -90,6 +89,7 @@ export function fallos(main) {
       <h4>${esc(c.text)}</h4><p class="bad-t">❌ Tu respuesta: ${esc(v.sel)}</p><p class="good-t">✅ Correcta: ${esc(v.correct)}</p><p class="muted">💡 ${esc(c.expl)}</p>
       <div class="row gap"><button class="btn small" data-a="${res ? 'reopen' : 'solve'}" data-id="${id}">${res ? '↩ Reabrir' : '✓ Marcar como superada'}</button><a class="btn small" href="#/temario?ap=${c.ap}">Ver en el temario</a></div></article>`; };
     main.innerHTML = `
+    <div class="subnav"><a class="subtab on" href="#/fallos">🔥 Cuaderno de preguntas falladas</a><a class="subtab" href="#/stats">📊 Estadísticas de errores</a></div>
     <div class="pagehead"><h1>📕 Cuaderno de preguntas falladas</h1><p class="muted">Cada fallo en un test o examen se guarda aquí automáticamente.</p></div>
     <div class="grid three"><div class="card stat"><b>${pend.length}</b><span>pendientes</span></div><div class="card stat"><b>${solved.length}</b><span>superadas</span></div><div class="card stat"><b>${all.reduce((s, [, v]) => s + v.count, 0)}</b><span>fallos acumulados</span></div></div>
     <div class="row gap wrap"><button class="btn primary" data-a="review" ${pend.length ? '' : 'disabled'}>🔁 Repasar pendientes (${pend.length})</button></div>

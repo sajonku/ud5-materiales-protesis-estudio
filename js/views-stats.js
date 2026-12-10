@@ -7,7 +7,7 @@ import { esc, bar, fmtDate, $, modal, toast } from './ui.js';
 export function stats(main) {
   const draw = () => {
     const st = getState();
-    const totalSubs = APARTADOS.reduce((s, a) => s + a.subs.length, 0), done = Object.keys(st.studied).length;
+    const totalSubs = APARTADOS.length, done = APARTADOS.filter(a => st.studied[a.id]).length;
     const answers = Object.values(st.answers), nAns = answers.reduce((s, a) => s + a.ok + a.ko, 0), nOk = answers.reduce((s, a) => s + a.ok, 0);
     const avgT = st.tests.length ? Math.round(st.tests.reduce((s, t) => s + t.pct, 0) / st.tests.length) : null;
     const avgE = st.exams.length ? (st.exams.reduce((s, e) => s + e.grade, 0) / st.exams.length).toFixed(2) : null;
@@ -15,6 +15,7 @@ export function stats(main) {
     const per = APARTADOS.map(a => { const qs = QUESTIONS.filter(q => q.ap === a.id).map(q => st.answers[q.id]).filter(Boolean); const ok = qs.reduce((s, x) => s + x.ok, 0), tot = qs.reduce((s, x) => s + x.ok + x.ko, 0); return { a, ok, tot }; });
     const weak = per.filter(p => p.tot >= 3).sort((x, y) => pct(x.ok, x.tot) - pct(y.ok, y.tot)).slice(0, 3);
     main.innerHTML = `
+    <div class="subnav"><a class="subtab" href="#/fallos">🔥 Cuaderno de preguntas falladas</a><a class="subtab on" href="#/stats">📊 Estadísticas de errores</a></div>
     <div class="pagehead"><h1>📊 Estadísticas de estudio</h1><p class="muted">Tus datos se guardan solo en este navegador y dispositivo.</p></div>
     <div class="grid four">
       <div class="card stat"><b>${pct(done, totalSubs)}%</b><span>temario estudiado (${done}/${totalSubs})</span></div>

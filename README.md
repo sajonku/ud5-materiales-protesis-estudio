@@ -3,6 +3,9 @@
 Aplicación web estática (HTML + CSS + JavaScript modular, **sin build ni dependencias**) para estudiar la
 Unidad 5 del módulo *Diseño funcional de prótesis* (CFGS Prótesis Dental, 2.º trimestre).
 
+## Estructura de la web
+Pestañas principales: **Temario · Tests por Puntos · Exámenes (30 preg.) · Repaso Express** (resúmenes, flashcards, chuleta anti-trampas, glosario) **· Mis Fallos** (cuaderno y estadísticas). Contador «Dominadas» en la cabecera, tema oscuro/claro.
+
 ## Funcionalidades
 - **Temario** por unidades y apartados, subapartados desplegables, marcado de «estudiado», barra de progreso y filtros.
 - **Tests** por apartado, por unidad y de todo el temario (120 preguntas, 15 por apartado, 5 niveles), con corrección inmediata y explicación.

@@ -1,6 +1,6 @@
 // Persistencia en localStorage. Los datos son locales a cada navegador/dispositivo (no hay backend).
 const KEY = 'ud5-materiales-protesis-v1';
-const def = () => ({ v: 1, studied: {}, tests: [], exams: [], wrong: {}, answers: {}, cards: {}, theme: null, examMin: 45, activeExam: null, created: Date.now() });
+const def = () => ({ v: 1, studied: {}, tests: [], exams: [], wrong: {}, answers: {}, cards: {}, theme: null, examMin: 30, activeExam: null, created: Date.now() });
 
 function load() {
   try { const r = localStorage.getItem(KEY); if (r) return { ...def(), ...JSON.parse(r) }; } catch (e) { /* almacenamiento no disponible */ }
@@ -8,7 +8,9 @@ function load() {
 }
 let state = load();
 export const getState = () => state;
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignorar */ } }
+const listeners = [];
+export const onChange = fn => listeners.push(fn);
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignorar */ } listeners.forEach(f => f()); }
 export function resetAll() { state = def(); save(); }
 export function importState(obj) {
   if (!obj || typeof obj !== 'object' || obj.v !== 1) throw new Error('Archivo no válido');

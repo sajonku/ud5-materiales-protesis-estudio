@@ -1,6 +1,6 @@
 // Exámenes tipo test: 3 modelos fijos + modo aleatorio. Temporizador, navegación, corrección y desglose.
 import { UNITS } from './data/syllabus.js';
-import { AP, UNIT, BY_ID, APARTADOS, MODELS, EXAM_SIZE, modelQuestionIds, randomExamIds, shuffle, pct, grade10 } from './logic.js';
+import { AP, UNIT, BY_ID, APARTADOS, MODELS, EXAM_SIZE, QUESTIONS, modelQuestionIds, randomExamIds, shuffle, pct, grade10 } from './logic.js';
 import { getState, recordAnswer, addExam, setActiveExam, setExamMin } from './store.js';
 import { esc, bar, LETTERS, fmtDate, fmtTime, $, $$, modal } from './ui.js';
 
@@ -11,20 +11,20 @@ export function examenes(main) {
   const st = getState(), act = st.activeExam;
   const hist = st.exams.slice().reverse();
   main.innerHTML = `
-  <div class="pagehead"><h1>📝 Exámenes tipo test</h1><p class="muted">${EXAM_SIZE} preguntas, 4 opciones, una sola correcta. Nota = aciertos / ${EXAM_SIZE} × 10 (no se penalizan los errores). La corrección se muestra al entregar.</p></div>
-  ${act ? `<div class="card resume"><b>Tienes un examen sin terminar:</b> ${esc(act.name)} · ${Object.keys(act.answers).length}/${act.ids.length} contestadas <button class="btn primary" data-a="resume">Continuar</button><button class="btn small" data-a="discard">Descartar</button></div>` : ''}
-  <div class="card cfg"><label>⏱️ Tiempo del examen (minutos; 0 = sin límite) <input id="mins" type="number" min="0" max="180" value="${st.examMin}"></label></div>
+  <section class="panel"><div class="row wrap"><div><span class="badge-o">Simulador Oficial · ${EXAM_SIZE} Preguntas</span><h1>Exámenes Tipo Test de ${EXAM_SIZE} Preguntas</h1><p class="muted">Pon a prueba tu nivel real. Cada examen contiene ${EXAM_SIZE} preguntas equilibradas entre las 4 unidades, con nota sobre 10 (sin penalización) y diagnóstico por temas.</p></div>
+  <label class="timersel">Temporizador <select id="mins">${[[15, '15 minutos'], [20, '20 minutos'], [30, '30 minutos (Estándar)'], [45, '45 minutos'], [60, '60 minutos'], [0, 'Sin límite']].map(([v, t]) => `<option value="${v}" ${st.examMin === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+  ${act ? `<div class="resume"><b>Tienes un examen sin terminar:</b> ${esc(act.name)} · ${Object.keys(act.answers).length}/${act.ids.length} contestadas <button class="btn primary small" data-a="resume">Continuar</button><button class="btn small" data-a="discard">Descartar</button></div>` : ''}
   <div class="grid exams">
-    ${MODELS.map(m => `<article class="card exam"><h3>${esc(m.name)}</h3><p class="muted">${esc(m.desc)}</p><p class="muted small">Preguntas fijas y distintas a las de los otros modelos. El orden cambia en cada intento.</p><button class="btn primary" data-a="start" data-m="${m.id}">Empezar</button></article>`).join('')}
-    <article class="card exam rnd"><h3>🎲 Examen aleatorio</h3><p class="muted">Genera una nueva combinación de ${EXAM_SIZE} preguntas del banco completo, repartidas entre todos los apartados y sin repetirse.</p><button class="btn primary" data-a="start" data-m="rnd">Generar y empezar</button></article>
-  </div>
+    ${MODELS.map((m, i) => { const last = st.exams.filter(e => e.name === m.name).pop(); return `<article class="mcard m${i + 1}"><div class="row"><span class="mtag">MODELO ${i + 1}</span><small class="muted">${last ? 'Última nota: ' + last.grade.toFixed(2) : 'Sin realizar'}</small></div><h3>${esc(m.name.split(' · ')[1])}</h3><p class="muted">${esc(m.desc)}</p><button class="mbtn" data-a="start" data-m="${m.id}">Empezar Examen ${i + 1}</button></article>`; }).join('')}
+    <article class="mcard rnd"><div class="row"><span class="mtag">INFINITO</span><small class="mixb">Mezcla</small></div><h3>Examen Aleatorio</h3><p class="muted">Genera al instante un nuevo examen de ${EXAM_SIZE} preguntas únicas seleccionadas al azar de todo el banco de ${QUESTIONS.length} preguntas.</p><button class="mbtn" data-a="start" data-m="rnd">Generar Aleatorio</button></article>
+  </div></section>
   <h2 class="sect">Historial de exámenes</h2>
   ${hist.length ? `<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Examen</th><th>Nota</th><th>Aciertos</th></tr></thead><tbody>${hist.map(h => `<tr><td>${fmtDate(h.date)}</td><td>${esc(h.name)}</td><td><b>${h.grade.toFixed(2)}</b></td><td>${h.ok}/${h.total}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aún no has hecho ningún examen.</p>'}`;
   main.onclick = async e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'start') {
       if (getState().activeExam) { const r = await modal({ title: 'Examen en curso', body: '<p>Ya tienes un examen sin terminar. Si empiezas otro, se descartará.</p>', actions: [{ id: 'no', label: 'Cancelar' }, { id: 'yes', label: 'Empezar nuevo', primary: true }] }); if (r !== 'yes') return; }
-      let mins = parseInt($('#mins').value, 10); if (!(mins >= 0)) mins = 45; mins = Math.min(mins, 180); setExamMin(mins);
+      let mins = parseInt($('#mins').value, 10); if (!(mins >= 0)) mins = 30; mins = Math.min(mins, 180); setExamMin(mins);
       const m = b.dataset.m; const isR = m === 'rnd';
       const ids = shuffle(isR ? randomExamIds() : modelQuestionIds(m));
       const model = isR ? null : MODELS.find(x => x.id === m);

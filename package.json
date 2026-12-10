@@ -1,0 +1,11 @@
+{
+  "name": "ud5-materiales-protesis-estudio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma web de estudio (sitio estático, sin build): Materiales utilizados en prótesis dental.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/test-data.mjs"
+  }
+}
